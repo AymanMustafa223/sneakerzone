@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sneakerz0neee — متجر الكوتشيات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .backdrop { background: rgba(0,0,0,0.6); }
+    [dir="ltr"] { direction: ltr; }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+  <script>
+    // CONFIG
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxuNgNmzzAZGUbg2fOMhyywUX6Xsj7xs-oxzlpCMNa1sEq5EDaBHcQEfRAS4ToYalcj0Q/exec';
+  </script>
+
+  <!-- Header / Navbar -->
+  <header class="bg-white shadow">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <img src="/mnt/data/28cd96e1-f0ab-47bc-9a28-f3d1be1e8b12.png" alt="logo" class="h-12 w-12 object-contain rounded"/>
+        <div>
+          <h1 class="text-xl font-bold">Sneakerz0neee</h1>
+          <div class="text-xs text-gray-500">متجر الكوتشيات — Shoes & Lifestyle</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-4">
+        <button id="lang-toggle" class="px-3 py-1 rounded border text-sm" aria-label="Toggle language">🇪🇬 / 🇬🇧</button>
+        <a href="#products" class="text-sm px-3">Products</a>
+        <a href="#contact" class="text-sm px-3">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-6xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+    <div class="md:col-span-2">
+      <h2 id="hero-title" class="text-3xl font-extrabold mb-3">اطلب كوتشك المفضل بسهولة</h2>
+      <p id="hero-sub" class="text-gray-600">اختار الموديل، المقاس واللون، وأرسل الطلب أوتوماتيك على Google Sheets — بدون تعب.</p>
+      <div class="mt-6 flex gap-3">
+        <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})" class="px-4 py-2 bg-black text-white rounded">تسوق الآن</button>
+        <button onclick="openContact()" class="px-4 py-2 border rounded">تواصل معنا</button>
+      </div>
+    </div>
+    <div class="hidden md:block bg-gradient-to-br from-gray-100 to-white p-6 rounded-2xl shadow">
+      <img src="/images/hero-sneaker.jpg" alt="hero" class="w-full h-48 object-cover rounded"/>
+    </div>
+  </section>
+
+  <!-- Products Grid -->
+  <main class="max-w-6xl mx-auto px-6 pb-16">
+    <section id="products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Product cards rendered by JS -->
+    </section>
+  </main>
+
+  <!-- Contact / Footer -->
+  <footer id="contact" class="bg-white border-t mt-8">
+    <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col md:flex-row justify-between gap-6">
+      <div>
+        <h4 class="font-semibold">Sneakerz0neee</h4>
+        <p class="text-sm text-gray-600">للطلبات والاستفسارات: +20 111 XXX XXXX</p>
+      </div>
+      <div class="text-sm text-gray-600">© <span id="year"></span> Sneakerz0neee — All rights reserved</div>
+    </div>
+  </footer>
+
+  <!-- Order Modal (professional form) -->
+  <div id="order-modal" class="fixed inset-0 hidden items-center justify-center z-50">
+    <div class="backdrop absolute inset-0" onclick="closeOrderModal()"></div>
+    <div class="relative z-10 w-full max-w-lg mx-4 bg-white rounded-2xl shadow p-6">
+      <button onclick="closeOrderModal()" class="absolute left-4 top-4 text-gray-500">✕</button>
+
+      <div id="modal-content">
+        <h3 id="modal-title" class="text-lg font-semibold mb-3">طلب منتج</h3>
+
+        <form id="order-form" onsubmit="submitOrder(event)">
+          <input type="hidden" id="modal-product-name" />
+          <div class="grid grid-cols-1 gap-3">
+            <div>
+              <label class="text-sm block mb-1" id="label-product">المنتج</label>
+              <input id="display-product" class="w-full p-2 border rounded bg-gray-100" readonly />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-sm mb-1" id="label-color">اللون</label>
+                <select id="select-color" required class="w-full p-2 border rounded"></select>
+              </div>
+              <div>
+                <label class="text-sm mb-1" id="label-size">المقاس</label>
+                <select id="select-size" required class="w-full p-2 border rounded"></select>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-sm mb-1" id="label-qty">الكمية</label>
+              <input id="input-qty" type="number" min="1" value="1" class="w-full p-2 border rounded" />
+            </div>
+
+            <div>
+              <label class="text-sm mb-1" id="label-name">الاسم</label>
+              <input id="input-name" required class="w-full p-2 border rounded" />
+            </div>
+            <div>
+              <label class="text-sm mb-1" id="label-phone">رقم الهاتف</label>
+              <input id="input-phone" required class="w-full p-2 border rounded" />
+            </div>
+            <div>
+              <label class="text-sm mb-1" id="label-address">العنوان</label>
+              <input id="input-address" required class="w-full p-2 border rounded" />
+            </div>
+
+            <div class="flex gap-3 mt-3">
+              <button type="submit" id="submit-btn" class="flex-1 py-2 bg-green-600 text-white rounded">تأكيد الطلب</button>
+              <button type="button" onclick="closeOrderModal()" class="flex-1 py-2 border rounded">إلغاء</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div id="modal-success" class="hidden text-center">
+        <div class="py-8">
+          <div class="text-3xl">✅</div>
+          <h4 id="success-msg" class="text-lg font-semibold mt-3">تم إرسال طلبك بنجاح ✅، سنتواصل معك قريبًا</h4>
+          <p id="success-sub" class="text-sm text-gray-600 mt-2">شكراً لاختيارك Sneakerz0neee</p>
+          <div class="mt-6 flex justify-center gap-3">
+            <button onclick="closeOrderModal();" class="px-4 py-2 border rounded">رجوع للرئيسية</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('year').innerText = new Date().getFullYear();
+
+    // Translations (EN/AR)
+    const T = {
+      ar: {
+        heroTitle: 'اطلب كوتشك المفضل بسهولة',
+        heroSub: 'اختار الموديل، المقاس واللون، وأرسل الطلب أوتوماتيك على Google Sheets — بدون تعب.',
+        buy: 'تسوق الآن',
+        orderNow: 'اطلب الآن',
+        confirmOrder: 'تأكيد الطلب',
+        success: 'تم إرسال طلبك بنجاح ✅، سنتواصل معك قريبًا',
+        product: 'المنتج',
+        color: 'اللون',
+        size: 'المقاس',
+        qty: 'الكمية',
+        name: 'الاسم',
+        phone: 'رقم الهاتف',
+        address: 'العنوان'
+      },
+      en: {
+        heroTitle: 'Order your favorite sneakers — easily',
+        heroSub: 'Pick model, size and color, then send the order automatically to Google Sheets — no hassle.',
+        buy: 'Shop now',
+        orderNow: 'Order Now',
+        confirmOrder: 'Confirm Order',
+        success: 'Your order has been submitted successfully ✅, we will contact you soon',
+        product: 'Product',
+        color: 'Color',
+        size: 'Size',
+        qty: 'Quantity',
+        name: 'Name',
+        phone: 'Phone',
+        address: 'Address'
+      }
+    };
+
+    // Language handling
+    const langToggle = document.getElementById('lang-toggle');
+    const userLang = localStorage.getItem('sneaker_lang') || 'ar';
+    let LANG = userLang;
+
+    function applyLang() {
+      LANG = localStorage.getItem('sneaker_lang') || 'ar';
+      const t = T[LANG];
+      document.getElementById('hero-title').innerText = t.heroTitle;
+      document.getElementById('hero-sub').innerText = t.heroSub;
+      document.querySelectorAll('[id^="label-"]').forEach(el => {
+        const key = el.id.replace('label-','');
+        if (t[key]) el.innerText = t[key];
+      });
+      document.getElementById('submit-btn').innerText = t.confirmOrder;
+      document.getElementById('success-msg').innerText = t.success;
+
+      // direction
+      if (LANG === 'en') {
+        document.documentElement.lang = 'en';
+        document.documentElement.dir = 'ltr';
+      } else {
+        document.documentElement.lang = 'ar';
+        document.documentElement.dir = 'rtl';
+      }
+    }
+
+    langToggle.addEventListener('click', ()=>{
+      const next = (LANG === 'ar') ? 'en' : 'ar';
+      localStorage.setItem('sneaker_lang', next);
+      applyLang();
+    });
+    applyLang();
+
+    // Example products (you can replace images & data)
+    const PRODUCTS = [
+      {id: 'sna', name: 'Sneaker A', en: 'Sneaker A', price: 1500, img: '/images/product1.jpg', colors: ['أسود','أبيض','أحمر'], sizes: [40,41,42,43,44]},
+      {id: 'snb', name: 'Sneaker B', en: 'Sneaker B', price: 1200, img: '/images/product2.jpg', colors: ['أسود','رمادي'], sizes: [39,40,41,42,43]},
+      {id: 'snc', name: 'Sneaker C', en: 'Sneaker C', price: 900, img: '/images/product3.jpg', colors: ['أزرق','أبيض'], sizes: [40,41,42,43]}
+    ];
+
+    // Render products
+    const grid = document.getElementById('products');
+    PRODUCTS.forEach(p => {
+      const card = document.createElement('article');
+      card.className = 'bg-white rounded-2xl shadow p-4';
+      card.innerHTML = `
+        <img src="${p.img}" alt="${p.name}" class="w-full h-44 object-cover rounded-lg mb-3"/>
+        <h3 class="font-semibold">${p.name}</h3>
+        <p class="text-sm text-gray-500">جودة عالية — تصميم عصري.</p>
+        <div class="mt-3 flex items-center justify-between">
+          <div class="text-lg font-bold">EGP ${p.price}</div>
+          <button class="px-3 py-1 rounded bg-black text-white" onclick='openOrderModal("${p.id}")'>${T[LANG].orderNow}</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    // Modal logic
+    function openOrderModal(productId) {
+      const product = PRODUCTS.find(x => x.id === productId);
+      if (!product) return;
+
+      // fill product fields
+      document.getElementById('modal-product-name').value = product.name;
+      document.getElementById('display-product').value = (LANG === 'ar') ? product.name : product.en;
+
+      // fill colors & sizes
+      const colorEl = document.getElementById('select-color');
+      colorEl.innerHTML = '';
+      product.colors.forEach(c => {
+        const opt = document.createElement('option'); opt.value = c; opt.innerText = c; colorEl.appendChild(opt);
+      });
+
+      const sizeEl = document.getElementById('select-size');
+      sizeEl.innerHTML = '';
+      product.sizes.forEach(s => {
+        const opt = document.createElement('option'); opt.value = s; opt.innerText = s; sizeEl.appendChild(opt);
+      });
+
+      // reset form
+      document.getElementById('order-form').reset();
+      document.getElementById('input-qty').value = 1;
+      document.getElementById('modal-success').classList.add('hidden');
+      document.getElementById('modal-content').classList.remove('hidden');
+
+      const modal = document.getElementById('order-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOrderModal(){
+      const modal = document.getElementById('order-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openContact() {
+      document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+    }
+
+    // Submit order to Google Script
+    async function submitOrder(e){
+      e.preventDefault();
+
+      const product = document.getElementById('modal-product-name').value;
+      const color = document.getElementById('select-color').value;
+      const size = document.getElementById('select-size').value;
+      const qty = Number(document.getElementById('input-qty').value) || 1;
+      const name = document.getElementById('input-name').value.trim();
+      const phone = document.getElementById('input-phone').value.trim();
+      const address = document.getElementById('input-address').value.trim();
+
+      if (!name || !phone || !address) {
+        alert(LANG === 'ar' ? 'من فضلك املأ الحقول المطلوبة.' : 'Please fill required fields.');
+        return;
+      }
+
+      // calculate price from PRODUCTS and qty
+      const prodObj = PRODUCTS.find(p => p.name === product || p.en === product);
+      const priceEach = prodObj ? prodObj.price : 0;
+      const item = { product, color, size, price: priceEach, qty };
+
+      const payload = { name, phone, address, items: [item] };
+
+      // disable submit btn
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true; btn.innerText = LANG === 'ar' ? 'جاري الإرسال...' : 'Sending...';
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        // success state
+        document.getElementById('modal-content').classList.add('hidden');
+        document.getElementById('modal-success').classList.remove('hidden');
+        document.getElementById('input-name').value = '';
+        document.getElementById('input-phone').value = '';
+        document.getElementById('input-address').value = '';
+
+      } catch (err) {
+        alert(LANG === 'ar' ? 'حدث خطأ أثناء الإرسال. حاول مرة أخرى.' : 'An error occurred. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = T[LANG].confirmOrder;
+      }
+    }
+
+  </script>
+</body>
+</html>
